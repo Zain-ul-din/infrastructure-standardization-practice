@@ -1,0 +1,45 @@
+import * as pulumi from "@pulumi/pulumi";
+import * as aws from "@pulumi/aws";
+
+type RandomsBucketArgs = {
+  name: string;
+  product: string;
+};
+
+export class RandomsBucket extends pulumi.ComponentResource {
+  constructor(
+    args: RandomsBucketArgs,
+    opts: pulumi.CustomResourceOptions = {},
+  ) {
+    const resourceName = `${args.product}-${args.name}`;
+    super("pkg:index:RandomsBucket", resourceName, opts);
+
+    const stack = pulumi.getStack();
+    const bucketName = `${resourceName}-${stack}`;
+
+    const bucket = new aws.s3.Bucket(
+      args.name,
+      {
+        bucket: bucketName,
+        tags: {
+          Environment: stack,
+        },
+      },
+      { parent: this },
+    );
+
+    const bucketPublicAccessBlock = new aws.s3.BucketPublicAccessBlock(
+      args.name,
+      {
+        bucket: bucket.id,
+        blockPublicAcls: true,
+        blockPublicPolicy: true,
+        ignorePublicAcls: true,
+        restrictPublicBuckets: true,
+      },
+      {
+        parent: this,
+      },
+    );
+  }
+}
