@@ -13,7 +13,7 @@ export class RandomsBucket extends pulumi.ComponentResource {
     opts: pulumi.CustomResourceOptions = {},
   ) {
     const resourceName = `${args.product}-${args.name}`;
-    super("pkg:index:RandomsBucket", resourceName, opts);
+    super("pkg:index:RandomsBucket", resourceName, {}, opts);
 
     const stack = pulumi.getStack();
     const bucketName = `${resourceName}-${stack}`;
@@ -28,30 +28,38 @@ export class RandomsBucket extends pulumi.ComponentResource {
     const bucket = new s3.Bucket(args.name, bucketArgs, { parent: this });
 
     if (args.public) {
-      new s3.BucketAcl(args.name, {
-        bucket: bucket.id,
-        acl: "public-read",
-      });
+      new s3.BucketAcl(
+        args.name,
+        {
+          bucket: bucket.id,
+          acl: "public-read",
+        },
+        { parent: this },
+      );
 
-      new s3.BucketWebsiteConfiguration(args.name, {
-        indexDocument: {
-          suffix: "index.html",
-        },
-        errorDocument: {
-          key: "error.html",
-        },
-        routingRules: [
-          {
-            condition: {
-              keyPrefixEquals: "docs/",
-            },
-            redirect: {
-              replaceKeyPrefixWith: "documents/",
-            },
+      new s3.BucketWebsiteConfiguration(
+        args.name,
+        {
+          indexDocument: {
+            suffix: "index.html",
           },
-        ],
-        bucket: bucket.id,
-      });
+          errorDocument: {
+            key: "error.html",
+          },
+          routingRules: [
+            {
+              condition: {
+                keyPrefixEquals: "docs/",
+              },
+              redirect: {
+                replaceKeyPrefixWith: "documents/",
+              },
+            },
+          ],
+          bucket: bucket.id,
+        },
+        { parent: this },
+      );
     }
 
     if (!args.public) {

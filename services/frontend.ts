@@ -13,10 +13,9 @@ type RandomsFrontendArgs = {
 export class RandomsFrontend extends ComponentResource {
   constructor(args: RandomsFrontendArgs, opts: CustomResourceOptions = {}) {
     const resourceName = `${args.product}-${args.name}`;
-    super("pkg:index:RandomsFrontend", resourceName, opts);
+    super("pkg:index:RandomsFrontend", resourceName, {}, opts);
 
-    const stack = getStack();
-    const source = new RandomsBucket(
+    new RandomsBucket(
       { name: args.name, product: args.product, public: true },
       {
         parent: this,
