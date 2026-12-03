@@ -1,7 +1,7 @@
-import { RandomsBucket } from "./resources/bucket";
+import { RandomsFrontend } from "./services/frontend";
 
 function main() {
-  new RandomsBucket({
+  new RandomsFrontend({
     name: "example",
     product: "devops-in-action",
   });

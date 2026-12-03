@@ -1,9 +1,10 @@
 import * as pulumi from "@pulumi/pulumi";
-import * as aws from "@pulumi/aws";
+import { s3 } from "@pulumi/aws";
 
 type RandomsBucketArgs = {
   name: string;
   product: string;
+  public?: boolean;
 };
 
 export class RandomsBucket extends pulumi.ComponentResource {
@@ -17,29 +18,56 @@ export class RandomsBucket extends pulumi.ComponentResource {
     const stack = pulumi.getStack();
     const bucketName = `${resourceName}-${stack}`;
 
-    const bucket = new aws.s3.Bucket(
-      args.name,
-      {
-        bucket: bucketName,
-        tags: {
-          Environment: stack,
-        },
+    const bucketArgs: s3.BucketArgs = {
+      bucket: bucketName,
+      tags: {
+        Environment: stack,
       },
-      { parent: this },
-    );
+    };
 
-    const bucketPublicAccessBlock = new aws.s3.BucketPublicAccessBlock(
-      args.name,
-      {
+    const bucket = new s3.Bucket(args.name, bucketArgs, { parent: this });
+
+    if (args.public) {
+      new s3.BucketAcl(args.name, {
         bucket: bucket.id,
-        blockPublicAcls: true,
-        blockPublicPolicy: true,
-        ignorePublicAcls: true,
-        restrictPublicBuckets: true,
-      },
-      {
-        parent: this,
-      },
-    );
+        acl: "public-read",
+      });
+
+      new s3.BucketWebsiteConfiguration(args.name, {
+        indexDocument: {
+          suffix: "index.html",
+        },
+        errorDocument: {
+          key: "error.html",
+        },
+        routingRules: [
+          {
+            condition: {
+              keyPrefixEquals: "docs/",
+            },
+            redirect: {
+              replaceKeyPrefixWith: "documents/",
+            },
+          },
+        ],
+        bucket: bucket.id,
+      });
+    }
+
+    if (!args.public) {
+      new s3.BucketPublicAccessBlock(
+        args.name,
+        {
+          bucket: bucket.id,
+          blockPublicAcls: true,
+          blockPublicPolicy: true,
+          ignorePublicAcls: true,
+          restrictPublicBuckets: true,
+        },
+        {
+          parent: this,
+        },
+      );
+    }
   }
 }
