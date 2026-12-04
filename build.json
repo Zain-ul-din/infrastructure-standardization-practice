@@ -1,0 +1,11 @@
+{
+  "name": "devops-in-action",
+  "serviceType": "frontend",
+  "circleCI": {
+    "testCommands": "pnpm test"
+  },
+  "dockerFile": {
+    "preInstallCommands": ["RUN npm run lint"],
+    "postInstallCommands": ["RUN echo yay!"]
+  }
+}
