@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import yargs from "yargs";
 import { configure, render } from "nunjucks";
 
 type BuildDockerFileJson = {
+  installCommand: string[];
   preInstallCommands: string[];
   postInstallCommands: string[];
 };
@@ -28,6 +29,10 @@ async function main() {
   configure("templates", { autoescape: true });
   const dockerFilRender = render("Dockerfile", buildConfig);
   writeFileSync("./DockerFile", dockerFilRender, "utf-8");
+
+  const circleCiRender = render("circleci.yml", buildConfig);
+  mkdirSync("./.circleci", { recursive: true });
+  writeFileSync("./.circleci/config.yml", circleCiRender, "utf-8");
 }
 
 main();

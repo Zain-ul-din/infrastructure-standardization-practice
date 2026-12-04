@@ -1,0 +1,87 @@
+version: 2.1
+
+orbs:
+  docker: circleci/docker@2.2.0
+
+parameters:
+  service-name:
+    type: string
+    default: "{{ name }}"
+
+jobs:
+  build:
+    docker:
+      - image: cimg/node:18.17
+    working_directory: ~/repo
+    steps:
+      - checkout
+
+      - restore_cache:
+          keys:
+            - v1-deps-{% raw %}{{ checksum "pnpm-lock.yaml" }}{% endraw %}
+            - v1-deps-
+
+      - run:
+          name: Install dependencies
+          command: pnpm install --frozen-lockfile
+
+      - save_cache:
+          key: v1-deps-{% raw %}{{ checksum "pnpm-lock.yaml" }}{% endraw %}
+          paths:
+            - node_modules
+
+      - run:
+          name: Lint
+          command: pnpm run lint
+
+      - run:
+          name: Build
+          command: pnpm run build
+
+      - persist_to_workspace:
+          root: ~/repo
+          paths:
+            - .
+
+  test:
+    docker:
+      - image: cimg/node:18.17
+    working_directory: ~/repo
+    steps:
+      - attach_workspace:
+          at: ~/repo
+      - run:
+          name: Run tests
+          command: {{ circleCI.testCommands }}
+
+  docker-publish:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - checkout
+      - setup_remote_docker
+      - docker/build:
+          image: << pipeline.parameters.service-name >>
+          tag: ${CIRCLE_SHA::7}
+      - when:
+          condition:
+            equal: [ main, << pipeline.git.branch >> ]
+          steps:
+            - docker/push:
+                image: << pipeline.parameters.service-name >>
+                tag: ${CIRCLE_SHA::7}
+
+workflows:
+  version: 2
+  build-test-deploy:
+    jobs:
+      - build
+      - test:
+          requires:
+            - build
+      - docker-publish:
+          requires:
+            - test
+          filters:
+            branches:
+              only: main

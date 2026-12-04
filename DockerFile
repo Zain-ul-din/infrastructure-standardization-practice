@@ -1,0 +1,17 @@
+FROM alpine:latest
+
+ENV SERVICE_NAME "devops-in-action"
+ENV SERVICE_TYPE "frontend"
+
+
+RUN npm run lint
+
+
+RUN npm ci
+
+
+RUN echo yay!
+
+
+RUN "echo \"hello world"\"
+

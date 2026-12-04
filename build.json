@@ -5,6 +5,7 @@
     "testCommands": "pnpm test"
   },
   "dockerFile": {
+    "installCommand": "npm ci",
     "preInstallCommands": ["RUN npm run lint"],
     "postInstallCommands": ["RUN echo yay!"]
   }

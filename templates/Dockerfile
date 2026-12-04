@@ -7,7 +7,7 @@ ENV SERVICE_TYPE "{{ serviceType }}"
 {{ command }}
 {% endfor %}
 
-RUN npm ci
+RUN {{ dockerFile.installCommand }}
 
 {% for command in dockerFile.postInstallCommands %}
 {{ command }}
