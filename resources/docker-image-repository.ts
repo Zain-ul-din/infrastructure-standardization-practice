@@ -14,7 +14,7 @@ export class RandomsDockerImageRepository extends pulumi.ComponentResource {
     const resourceName = `${args.product}-${args.name}`;
     super("pkg:index:RandomsDockerImageRepository", resourceName, {}, opts);
 
-    const repo = new ecr.Repository(
+    new ecr.Repository(
       args.name,
       {
         name: resourceName,

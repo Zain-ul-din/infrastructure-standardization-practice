@@ -15,7 +15,7 @@ export class RandomsBackend extends ComponentResource {
     const resourceName = `${args.product}-${args.name}`;
     super("pkg:index:RandomsBackend", resourceName, {}, opts);
 
-    const repo = new RandomsDockerImageRepository(
+    new RandomsDockerImageRepository(
       {
         name: args.name,
         product: args.product,
